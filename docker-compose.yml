@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    depends_on:
+      mysql:
+        condition: service_healthy
+    user: "0:0"
+    ports:
+      - "5000:5000"
+      - "5001:5001"
+    environment:
+      - ASPNETCORE_URLS=https://+:5000;http://+:5001
+      - ASPNETCORE_Kestrel__Certificates__Default__Password=Aa123456
+      - ASPNETCORE_Kestrel__Certificates__Default__Path=/https/aspnetapp.pfx
+      - ConnectionStrings__DefaultConnection=Server=mysql;Port=3306;Database=almond;User=almond;Password=Aa123456;
+      - Authentication__Google__ClientId=${GOOGLE_CLIENT_ID:-}
+      - Authentication__Google__ClientSecret=${GOOGLE_CLIENT_SECRET:-}
+      - Authentication__Microsoft__ClientId=${MICROSOFT_CLIENT_ID:-}
+      - Authentication__Microsoft__ClientSecret=${MICROSOFT_CLIENT_SECRET:-}
+      - Authentication__Microsoft__TenantId=${MICROSOFT_TENANT_ID:-common}
+      - Authentication__GitHub__ClientId=${GITHUB_CLIENT_ID:-}
+      - Authentication__GitHub__ClientSecret=${GITHUB_CLIENT_SECRET:-}
+      - Frontend__BaseUrl=${FRONTEND_URL:-http://localhost:3000}
+      - Frontend__SignInUrl=${FRONTEND_SIGNIN_URL:-http://localhost:3000/signin}
+      - Frontend__SignInCompletedUrl=${FRONTEND_SIGNIN_COMPLETED_URL:-http://localhost:3000/workspace}
+    volumes:
+      - ./backend/certs/aspnetapp.pfx:/https/aspnetapp.pfx:ro
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL:-http://localhost:5001}
+      - NEXT_PUBLIC_FRONTEND_SIGNIN_URL=${FRONTEND_SIGNIN_URL:-http://localhost:3000/signin}
+      - NEXT_PUBLIC_FRONTEND_SIGNIN_COMPLETED_URL=${FRONTEND_SIGNIN_COMPLETED_URL:-http://localhost:3000/workspace}
+
+  mysql:
+    build:
+      context: ./mysql
+      dockerfile: Dockerfile
+    environment:
+      - MYSQL_ROOT_PASSWORD=Aa123456
+      - MYSQL_DATABASE=almond
+      - MYSQL_USER=almond
+      - MYSQL_PASSWORD=Aa123456
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pAa123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  mysql_data:

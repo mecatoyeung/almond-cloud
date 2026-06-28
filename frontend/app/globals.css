@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fdf8f2;
+  --foreground: #1f1a16;
+  --almond-title: #2f261f;
+  --almond-copy: #5d4d40;
+  --almond-accent: #d58a42;
+  --almond-accent-deep: #a95d26;
+  --almond-border: #e8d6c3;
+  --almond-soft: #fff6ea;
+  --almond-cream: #ffe8ce;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-manrope);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-manrope), "Segoe UI", sans-serif;
+}
+
+/* Enforce square corners across all UI surfaces and controls. */
+button,
+input,
+select,
+textarea,
+a,
+[role="button"],
+[class*="rounded"] {
+  border-radius: 0 !important;
+}
+
+.font-display {
+  font-family: var(--font-space-grotesk), "Trebuchet MS", sans-serif;
+}
+
+.almond-surface {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.almond-surface::before,
+.almond-surface::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.5;
+}
+
+.almond-surface::before {
+  width: min(60vw, 520px);
+  height: min(60vw, 520px);
+  top: -120px;
+  left: -120px;
+  background: #f7c98f;
+}
+
+.almond-surface::after {
+  width: min(52vw, 460px);
+  height: min(52vw, 460px);
+  right: -110px;
+  bottom: -170px;
+  background: #f2b780;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.7s ease-out both;
+}
+
+.animate-rise-delayed {
+  animation: rise 0.7s ease-out 0.15s both;
+}
+
+@media (max-width: 768px) {
+  .almond-surface::before {
+    top: -160px;
+    left: -170px;
+  }
+
+  .almond-surface::after {
+    right: -190px;
+    bottom: -220px;
+  }
+}
